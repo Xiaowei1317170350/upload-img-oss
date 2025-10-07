@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <title>免费图床 – 一键上传</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <style>
+    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;text-align:center;padding:5vh 15px;background:#f5f5f5}
+    h1{margin-bottom:10px;font-size:24px}
+    input[type=file]{margin:20px 0}
+    button{background:#07c160;color:#fff;border:none;padding:10px 22px;border-radius:4px;font-size:16px;cursor:pointer}
+    button:disabled{background:#aaa}
+    #result{margin-top:20px;word-break:break-all;background:#fff;padding:12px;border-radius:6px;box-shadow:0 0 8px rgba(0,0,0,.1)}
+    #result a{color:#07c160}
+  </style>
+</head>
+<body>
+  <h1>免费图床</h1>
+  <p>选择图片后点击“上传”，即可生成公网可访问外链（有效期 10 年）。</p>
+  <input type="file" id="fileInput" accept="image/*"/>
+  <br/>
+  <button id="uploadBtn" onclick="upload()">上传</button>
+  <div id="result"></div>
+
+  <script>
+    const TOKEN = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ2SjVSYXFlam9BYkRkeEpoeGRBa0g3cWs2SGhadTdKMUVEeU95V2ZPZlp3cTRRUjVIU3lTRCswZkZBaWZNb25makU1RWZwQ2ttcmhGQUZFazRSR1Y3ditUaHM5eEpaSTNsOFBLTkV2WCtjWEdpNlZ6TWVpL2dsSjRjSUNLanhYTSIsImlhdCI6MTc1OTc4NDQ5NSwiZXhwIjoxNzU5Nzg1Mzk1fQ.a_vwwtREaWTzaFKp6CLVqF54W5OairbteRDxyYxMW3Y';
+
+    async function upload() {
+      const fileInput = document.getElementById('fileInput');
+      if (!fileInput.files.length) return alert('请先选图');
+      const file = fileInput.files[0];
+      const form = new FormData();
+      form.append('token', TOKEN);
+      form.append('isCorePic', '1');
+      form.append('file', file);
+
+      const btn = document.getElementById('uploadBtn');
+      btn.disabled = true;
+      btn.textContent = '上传中…';
+
+      try {
+        const res = await fetch('https://ipark-attendanceold.sto.cn/uploadController/upload2', {
+          method: 'POST',
+          body: form,
+          headers: {
+            'User-Agent': 'Mozilla/5.0 (Linux; Android 15; OPD2404 Build/UKQ1.231108.001) AppleWebKit/537.36 Chrome/138.0.7204.180 Mobile Safari/537.36',
+            'token': TOKEN,
+            'Referer': 'https://servicewechat.com/wx4f8c6d402134c8f0/21/page-frame.html'
+          }
+        });
+        const json = await res.json();
+        if (json.success) {
+          const url = json.data;
+          document.getElementById('result').innerHTML =
+            `✅ 上传成功！<br/>外链：<a href="${url}" target="_blank">${url}</a><br/>
+            <img style="max-width:100%;margin-top:10px" src="${url}"/>`;
+        } else {
+          alert('上传失败：' + (json.errorMsg || '未知错误'));
+        }
+      } catch (e) {
+        alert('网络错误：' + e);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '上传';
+      }
+    }
+  </script>
+</body>
+</html>
